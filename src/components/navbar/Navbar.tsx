@@ -1,147 +1,43 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import "./Navbar.css";
-import logo from "../../assets/logos/logo.jpeg";
+import { Link, NavLink } from "react-router-dom";
+
+const links = [
+  { to: "/accommodation", label: "Rooms" },
+  { to: "/restaurant", label: "Restaurant" },
+  { to: "/experiences", label: "Experiences" },
+  { to: "/agritourism", label: "Agritourism" },
+  { to: "/conference", label: "Conferences" },
+  { to: "/gallery", label: "Photos" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+];
 
 const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenu, setMobileMenu] = useState(false);
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 80);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () =>
-      window.removeEventListener("scroll", handleScroll);
-  }, []);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <>
-      <header
-        className={`navbar ${
-          scrolled ? "navbar-scrolled" : ""
-        }`}
-      >
-        <div className="container navbar-container">
-
-          {/* Logo */}
-          <Link to="/" className="navbar-logo">
-  <img src={logo} alt="logo" />
-</Link>
-
-          {/* Desktop Menu */}
-          <nav className="navbar-links">
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-            <Link to="/accommodation">Accommodation</Link>
-            <Link to="/restaurant">Restaurant</Link>
-            <Link to="/experiences">Experiences</Link>
-            <Link to="/conference">Conference</Link>
-            <Link to="/gallery">Gallery</Link>
-            {/* <Link to="/events">Events</Link> */}
-            <Link to="/contact">Contact</Link>
-          </nav>
-
-          {/* CTA */}
-          <button className="book-btn" onClick={() => window.location.href = "/booking"}>
-            Book Now
-          </button>
-
-          {/* Mobile Toggle */}
-          <div
-            className={`hamburger ${
-              mobileMenu ? "active" : ""
-            }`}
-            onClick={() =>
-              setMobileMenu(!mobileMenu)
-            }
-          >
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-        </div>
-      </header>
-
-      {/* Overlay */}
-      <div
-        className={`mobile-overlay ${
-          mobileMenu ? "show" : ""
-        }`}
-        onClick={() => setMobileMenu(false)}
-      ></div>
-
-      {/* Mobile Menu */}
-      <div
-        className={`mobile-menu ${
-          mobileMenu ? "open" : ""
-        }`}
-      >
-        <Link to="/" onClick={() => setMobileMenu(false)}>
-          Home
-        </Link>
-
-        <Link to="/about" onClick={() => setMobileMenu(false)}>
-          About
-        </Link>
-
-        <Link
-          to="/accommodation"
-          onClick={() => setMobileMenu(false)}
-        >
-          Accommodation
-        </Link>
-
-        <Link
-          to="/restaurant"
-          onClick={() => setMobileMenu(false)}
-        >
-          Restaurant
-        </Link>
-
-        <Link
-          to="/experiences"
-          onClick={() => setMobileMenu(false)}
-        >
-          Experiences
-        </Link>
-
-        <Link
-          to="/conference"
-          onClick={() => setMobileMenu(false)}
-        >
-          Conference
-        </Link>
-
-        <Link
-          to="/gallery"
-          onClick={() => setMobileMenu(false)}
-        >
-          Gallery
-        </Link>
-
-        <Link
-          to="/events"
-          onClick={() => setMobileMenu(false)}
-        >
-          Events
-        </Link>
-
-        <Link
-          to="/contact"
-          onClick={() => setMobileMenu(false)}
-        >
-          Contact
-        </Link>
-
-        <button className="mobile-book-btn" onClick={() => window.location.href = "/booking"}>
-          Book Now
-        </button>
-      </div>
-    </>
+    <header className="nav">
+      <Link to="/" className="nav__logo" aria-label="Indigenous Seeds Village, home" onClick={close}>
+        <img src="/logo.svg" alt="" width="1400" height="390" />
+      </Link>
+      <nav id="site-menu" className={open ? "nav__menu is-open" : "nav__menu"} aria-label="Main">
+        {links.map((l) => (
+          <NavLink key={l.to} to={l.to} viewTransition onClick={close}>{l.label}</NavLink>
+        ))}
+      </nav>
+      <Link to="/booking" className="btn nav__book" onClick={close}>Book a room</Link>
+      <button type="button" className="nav__toggle" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
+        {open ? "Close" : "Menu"}
+      </button>
+    </header>
   );
 };
 

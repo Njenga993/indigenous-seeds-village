@@ -13,7 +13,6 @@ Sitemap: https://village.seedfoodculturetourism.org/sitemap.xml
 Disallow: /api/
 Disallow: /assets/docs/
 Disallow: /*.json$
-Disallow: /*.xml$
 
 # Specific crawlers
 User-agent: Googlebot
