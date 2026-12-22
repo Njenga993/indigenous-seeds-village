@@ -1,6 +1,6 @@
 // Contact details live here once, so every page stays in agreement.
 export const site = {
-  url: "https://village.seedfoodculturetourism.org",
+  url: "https://seedfoodculturetourism.org",
   name: "Indigenous Seeds Village",
   phone: { text: "+254 712 451 777", href: "tel:+254712451777" },
   whatsapp: "254712451777",

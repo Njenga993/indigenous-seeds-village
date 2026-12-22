@@ -1,4 +1,4 @@
-# https://village.seedfoodculturetourism.org/robots.txt
+# https://seedfoodculturetourism.org/robots.txt
 
 User-agent: *
 Allow: /
@@ -7,7 +7,7 @@ Allow: /
 Crawl-delay: 10
 
 # Sitemap location
-Sitemap: https://village.seedfoodculturetourism.org/sitemap.xml
+Sitemap: https://seedfoodculturetourism.org/sitemap.xml
 
 # Disallow admin/internal paths
 Disallow: /api/
