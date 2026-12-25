@@ -1,0 +1,80 @@
+name: Build and deploy
+
+# Pull requests:    build only, to catch errors before merging.
+# Push to main:     build, then upload to cPanel - but only once the
+#                   repository variable DEPLOY_ENABLED is set to true.
+# "Run workflow":   manual run. Dry run is ticked by default and changes nothing.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run (list the changes, upload nothing)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Never run two uploads at the same time
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+      - name: Check types
+        run: npx tsc -b
+      - name: Build
+        run: npm run build
+
+      # Stops a half-finished build from replacing the live site
+      - name: Check the build is complete
+        run: |
+          for page in index about accommodation restaurant experiences agritourism conference gallery contact booking 404; do
+            grep -q '<h1' "dist/$page.html" || { echo "::error::dist/$page.html is missing or empty"; exit 1; }
+          done
+          test -f dist/.htaccess || { echo "::error::dist/.htaccess is missing"; exit 1; }
+
+      - name: Upload to cPanel
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'))
+        id: upload
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./dist/
+          # The FTP account opens directly in the website's folder
+          server-dir: ./
+          timeout: 120000
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+
+      # Only a warning: some hosts block GitHub's servers from opening the site
+      - name: Check the live site has this version
+        if: steps.upload.outcome == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        run: |
+          script=$(grep -oE '/assets/index-[^"]+\.js' dist/index.html | head -1)
+          if curl -fsSL --retry 3 --max-time 30 "https://seedfoodculturetourism.org/agritourism" | grep -qF "$script"; then
+            echo "The new version is live."
+          else
+            echo "::warning::Could not confirm the new version. Open https://seedfoodculturetourism.org in a private window to check."
+          fi
