@@ -37,7 +37,7 @@ const Footer = () => {
       </address>
     </div>
     <div className="wrap footer__base">
-      <p>© {new Date().getFullYear()} Indigenous Seeds Village</p>
+      <p>© 2027 Indigenous Seeds Village</p>
       <p>
         Developed by{" "}
         <a href="https://njenga993.github.io/kspace/" target="_blank" rel="noopener noreferrer">K-Space</a>
